@@ -6,6 +6,8 @@ import itertools # Used for comparing the two trace logs (zip_longest)
 import re  # Used for regular expressions, to parse the trace output from C
 import json
 import difflib # lexical-based matching library, used to compare variable names and function names for similarity
+import time # time limits for running programs and for the swap search
+import tempfile # captured program output goes to a temp file (size-limited)
 # import spacy # smeantics-based matching library, used to compare variable names and function names for similarity
 # import spacy.cli
 
@@ -14,6 +16,22 @@ import difflib # lexical-based matching library, used to compare variable names 
 
 # Import the necessary components from the clang library
 from clang.cindex import Index, Config, TranslationUnit, CursorKind, TypeKind
+
+# Phase 1 (AST Extraction): structured AST -> JSON, shared libclang discovery,
+# and a token-based assignment check. See ast_extractor.py / PHASE1_CHANGES.md
+import ast_extractor
+from ast_extractor import is_assignment
+
+# Phase 2 (Semantic Normalization): matches variables / operations by what they
+# do (sum <-> total, while <-> for). See semantic_normalizer.py / PHASE2_CHANGES.md
+import semantic_normalizer
+
+# Phase 5 (Trace Execution)
+import trace_executor
+
+# Phase 6 (Divergence Analysis): aligns the Phase 5 traces with the Phase 1/2
+# results and separates root causes from their consequences.
+import divergence_analyzer
 
 # This list tells the script where to look for the libclang library file, these are all the common places where tehy can be installed
 possible_paths = [
@@ -27,7 +45,31 @@ possible_paths = [
 
 SWAP_WINDOW_LINES = [0,1,2,3,4,5]
 
+# Time and size limits, so a program that never ends (e.g. an infinite loop
+# created by a swapped region) or a huge swap search can no longer hang the
+# tool. The swap limit can be changed with the TRACER_SWAP_TIME_LIMIT
+# environment variable (seconds).
+RUN_TIME_LIMIT_SECONDS = 5             # one run of a traced program
+COMPILE_TIME_LIMIT_SECONDS = 30        # one compiler call
+MAX_PROGRAM_OUTPUT_BYTES = 5 * 1024 * 1024
+SWAP_SEARCH_TIME_LIMIT_SECONDS = float(os.environ.get("TRACER_SWAP_TIME_LIMIT", 60))
+_swap_deadline = None                  # set by main() when the swap search starts
+
+
+def start_swap_timer():
+    global _swap_deadline
+    _swap_deadline = time.time() + SWAP_SEARCH_TIME_LIMIT_SECONDS
+
+
+def swap_time_is_up():
+    return _swap_deadline is not None and time.time() > _swap_deadline
+
 def setup_libclang():
+    # Phase 1: first try the shared finder in ast_extractor.py. It checks the
+    # LIBCLANG_PATH env var, Homebrew/Xcode on macOS and every installed
+    # /usr/lib/llvm-N on Linux. The old list below is kept as a fallback.
+    if ast_extractor.setup_libclang(verbose=True):
+        return True
     #uses the possible paths to check where LLVM is in
     for path in possible_paths:
         if 'LLVM' in path and os.path.exists(path):
@@ -344,9 +386,10 @@ def instrument_c_code(input_file, output_file): # This function goes through the
                 inject_text = f'    printf("TRACE:L{line}:{var_name}={printf_format}\\n", {var_name}); fflush(stdout);\n'
                 add_injection(line, inject_text)  # Inject *after* this line
         elif node.kind.is_expression() and node.kind.name == 'BINARY_OPERATOR':
-            op_text = get_text(node)  # Get the text, e.g., "avg = (float)total / count"
-            # Check for assignment operators (but not '==')
-            if '=' in op_text and '==' not in op_text:
+            # Phase 1 fix: only real assignments ('=', '+=', ...). The old check
+            # ('=' in text and '==' not in text) also matched comparisons like
+            # 'scores[i] >= min_score' and produced bogus trace entries.
+            if is_assignment(node):
                 # Get the left-hand side (the variable being assigned to)
                 lhs = list(node.get_children())[0]
                 var_name = get_text(lhs)
@@ -473,7 +516,11 @@ def compile_c_code(c_file, exe_file):
     try:
         # Run the compile command, e.g., "gcc test.traced.c -o test_app"
         subprocess.run([compiler, c_file, '-o', exe_file],
-                       check=True, capture_output=True, text=True)
+                       check=True, capture_output=True, text=True,
+                       timeout=COMPILE_TIME_LIMIT_SECONDS)
+    except subprocess.TimeoutExpired:
+        print(f"Compilation of {c_file} timed out after {COMPILE_TIME_LIMIT_SECONDS}s.")
+        return False
     except subprocess.CalledProcessError as e:
         # If compilation fails (e.g., syntax error), print the C compiler's error
         print(f"Compilation failed for {c_file}:")
@@ -511,19 +558,37 @@ def _is_swap_valid(lines, tmp_path="swap_test_check.c"):
 def run_c_executable(exe_file):
     """Runs a compiled C executable and returns its captured stdout."""
     # Command is './exe_file' on Linux/macOS and '.\exe_file' on Windows
-    run_command = f"./{exe_file}" if os.name != 'nt' else f".\\{exe_file}"
+    # The program is started directly (no shell) so that a timeout kills the
+    # program itself and not just a shell wrapped around it.
+    run_command = [f"./{exe_file}"] if os.name != 'nt' else [f".\\{exe_file}"]
+
+    preexec = None
+    if os.name != 'nt':
+        def preexec():  # cap how much a runaway program can write
+            import resource
+            resource.setrlimit(resource.RLIMIT_FSIZE,
+                               (MAX_PROGRAM_OUTPUT_BYTES, MAX_PROGRAM_OUTPUT_BYTES))
 
     try:
-        # Run the command. check=True makes it raise an error if the program crashes.
-        result = subprocess.run(
-            run_command, check=True, capture_output=True, text=True, shell=True)
-        return result.stdout  # Return the text output from the C program
-    except subprocess.CalledProcessError as e:
-        # This block catches crashes (e.g., our "Assertion failed")
-        print(f"Execution failed for {exe_file}:")
-        print(e.stderr)  # Print the error message (e.g., "Assertion failed: ...")
-        # Return the stdout captured *before* the crash. This is why we used fflush!
-        return e.stdout
+        with tempfile.TemporaryFile() as out_file:
+            proc = subprocess.Popen(run_command, stdout=out_file,
+                                    stderr=subprocess.PIPE, preexec_fn=preexec)
+            try:
+                _, err = proc.communicate(timeout=RUN_TIME_LIMIT_SECONDS)
+                if proc.returncode != 0:
+                    # This block catches crashes (e.g., our "Assertion failed")
+                    print(f"Execution failed for {exe_file}:")
+                    print(err.decode("utf-8", errors="replace"))
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.communicate()
+                print(f"Execution of {exe_file} timed out after "
+                      f"{RUN_TIME_LIMIT_SECONDS}s (possible infinite loop); "
+                      "using the output captured so far.")
+            out_file.seek(0)
+            # Return the stdout captured *before* a crash/timeout. This is why we used fflush!
+            return out_file.read(MAX_PROGRAM_OUTPUT_BYTES).decode(
+                "utf-8", errors="replace")
     finally:
         # This block runs whether the program succeeded or crashed
         # Clean up executable file
@@ -639,13 +704,87 @@ def compare_source_lines(ref_path, buggy_path):
     print(f"\nFound {len(diffs)} source-level difference(s).")
     return True, diffs
 
-def align_trace_logs(ref_log, buggy_log, role_mapping=None):
+def _align_by_line_map(ref_log, buggy_log, role_mapping, line_map,
+                       ignore_student=(), ignore_reference=()):
+    """Phase 2 alignment. Two trace entries describe the same event when they
+    have the same (reference line, reference variable name) AND are the same
+    occurrence of it (1st time, 2nd time, ...). The student's line is turned
+    into the reference line with line_map (student_line -> reference_line,
+    from normalization.json), and the student's variable into the reference
+    variable with role_mapping. So declarations in a different order, renamed
+    variables, or a while loop instead of a for loop still line up.
+    ignore_student / ignore_reference are sets of (line, variable) entries to
+    leave out (e.g. the counter of a for-loop header, which the tracer does not
+    log, versus the same counter in a while loop, which it does).
+    Returns pairs (ref_entry_or_None, bug_entry_or_None) in reference order,
+    or None when too little lines up (the caller then uses the old method)."""
+    import bisect
+
+    ref_log = [e for e in ref_log if (e[0], e[1]) not in ignore_reference]
+    buggy_log = [e for e in buggy_log if (e[0], e[1]) not in ignore_student]
+
+    def keys(log, is_buggy):
+        out, seen, stack = [], {}, []
+        for line, label, _val in log:
+            if is_buggy:
+                # which function the student's code is in right now, so a
+                # variable name is looked up in the right function
+                if label.startswith('Entering '):
+                    stack.append(label.split(' ', 1)[1])
+                func = stack[-1] if stack else None
+                base = (line_map.get(line, line),
+                        role_mapping.get((func, label), label))
+                if label.startswith('Returning') and stack:
+                    stack.pop()
+            else:
+                base = (line, label)
+            seen[base] = seen.get(base, 0) + 1
+            out.append((base, seen[base]))
+        return out
+
+    ref_keys, bug_keys = keys(ref_log, False), keys(buggy_log, True)
+    bug_index = {k: j for j, k in enumerate(bug_keys)}
+    matched = {}                                   # ref index -> bug index
+    for i, k in enumerate(ref_keys):
+        if k in bug_index:
+            matched[i] = bug_index[k]
+    if len(matched) * 2 < min(len(ref_log), len(buggy_log)):
+        return None                                # lines do not correspond
+
+    used_bug = set(matched.values())
+    by_bug = sorted((j, i) for i, j in matched.items())
+    bug_positions = [j for j, _ in by_bug]
+    items = []                                     # (sort key, pair)
+    for i, entry in enumerate(ref_log):
+        j = matched.get(i)
+        items.append(((i, 0), (entry, buggy_log[j] if j is not None else None)))
+    for j, entry in enumerate(buggy_log):
+        if j in used_bug:
+            continue
+        # an extra student entry goes right after the nearest earlier match
+        pos = bisect.bisect_left(bug_positions, j) - 1
+        anchor = by_bug[pos][1] if pos >= 0 else -1
+        items.append(((anchor, 1, j), (None, entry)))
+    items.sort(key=lambda it: it[0])
+    return [pair for _, pair in items]
+
+
+def align_trace_logs(ref_log, buggy_log, role_mapping=None, line_map=None,
+                     ignore_student=(), ignore_reference=()):
     """Align two trace logs by (line_number, label) to handle insertions/deletions.
     Uses role_mapping to match variable names that differ between files.
     Tracks current function context via 'Entering' trace entries for scoped lookups.
+    If line_map (student line -> reference line, from the Phase 2 normalizer)
+    is given, entries are paired by corresponding lines instead; see
+    _align_by_line_map.
     Returns pairs of (ref_entry_or_None, bug_entry_or_None)."""
     if role_mapping is None:
         role_mapping = {}
+    if line_map:
+        by_lines = _align_by_line_map(ref_log, buggy_log, role_mapping, line_map,
+                                      ignore_student, ignore_reference)
+        if by_lines is not None:
+            return by_lines
     aligned = []
     ri, bi = 0, 0
     bug_func = None  # current function context for buggy log
@@ -712,7 +851,10 @@ def compare_trace_logs(ref_log, buggy_log, **kwargs):
 
     # Use label-aware alignment instead of positional zip_longest
     role_mapping = kwargs.get('role_mapping', {})
-    aligned_pairs = align_trace_logs(ref_log, buggy_log, role_mapping=role_mapping)
+    aligned_pairs = align_trace_logs(ref_log, buggy_log, role_mapping=role_mapping,
+                                     line_map=kwargs.get('line_map'),
+                                     ignore_student=kwargs.get('ignore_student', ()),
+                                     ignore_reference=kwargs.get('ignore_reference', ()))
     call_stack = []  # Track nested function calls
     current_func = None  # Track function context for scoped label normalization
     returning_func = None  # Captured before popping, used for Returning diffs
@@ -885,7 +1027,9 @@ def swap_code_region_between_files(
 
 
   while swap_size >= 1:
-      
+       if swap_time_is_up():
+           print("-> Swap search time limit reached, stopping.")
+           break
        attempt_j1 = max(j1, target_idx - swap_size // 2)
        attempt_j2 = min(j2, attempt_j1 + swap_size)
        attempt_i1 = i1
@@ -960,10 +1104,55 @@ def clean():
                 os.remove(path)
             except Exception as e:
                 print(f"Failed deleting path {path}: {e}")
+
+def run_phase5():
+    """Phase 5: trace reference, student and (if present) corrected programs."""
+    programs = {"reference": "ref.c", "student": "stu.c"}
+    if os.path.exists("fixed.c"):
+        programs["corrected"] = "fixed.c"
+    tests = None
+    if os.path.exists("tests.json"):
+        with open("tests.json") as f:
+            tests = json.load(f)
+    try:
+        doc = trace_executor.trace_programs(programs, tests)
+        with open("traces.json", "w") as f:
+            json.dump(doc, f, indent=1)
+        for test in doc["tests"]:
+            for role, run in test["runs"].items():
+                print(f"Phase 5 [{test['name']}] {role}: {run['status']}")
+        print("  -> wrote traces.json")
+        return doc
+    except Exception as e:
+        print(f"Warning: Phase 5 failed: {e}")
+        return None
+
+
+def run_phase6(traces, normalization):
+    """Phase 6: divergence analysis on the Phase 5 traces. Returns the
+    student's ranked root causes (may be empty)."""
+    if traces is None:
+        print("Phase 6 skipped: no Phase 5 traces.")
+        return []
+    try:
+        result = divergence_analyzer.analyze_files(
+            "ref.c", "stu.c",
+            corrected="fixed.c" if "corrected" in traces.get("programs", {}) else None,
+            traces=traces, normalization=normalization,
+            out_path="divergence.json")
+        print(divergence_analyzer.summarize(result))
+        print("  -> wrote divergence.json")
+        return result.get("student", {}).get("root_causes", [])
+    except Exception as e:
+        print(f"Warning: Phase 6 failed: {e}")
+        return []
+
 def main():
     # This block only runs when you execute "python c_differential_tracer.py"
     if not setup_libclang():
         sys.exit(1)  # Exit if libclang is not found
+        
+    traces = run_phase5()
 
     with open("ref.c", "r") as f:
         referenceCode = f.read()
@@ -978,6 +1167,18 @@ def main():
     with open(test_file, "w") as f:
         f.write(buggyCode)
 
+    # Phase 1: export the structured AST of both files as JSON for the backend.
+    # Extracted from the ORIGINAL files so every line number maps back to what
+    # the student wrote.
+    for src_path, out_path in (("ref.c", "ast_reference.json"),
+                               ("stu.c", "ast_student.json")):
+        try:
+            ast_data = ast_extractor.write_ast_json(src_path, out_path)
+            print(ast_extractor.summarize(ast_data))
+            print(f"  -> wrote {out_path}")
+        except Exception as e:
+            print(f"Warning: AST extraction failed for {src_path}: {e}")
+
      # Extract variable roles from both files for cross-file name normalization
     print("\nExtracting variable roles for normalization...")
     ref_roles = extract_variable_roles(ref_file)
@@ -991,6 +1192,35 @@ def main():
             print("Variable names already match between files.")
     else:
         print("No variable role mapping could be built.")
+
+    # Phase 2: semantic normalization. Works on the ORIGINAL ref.c / stu.c (the
+    # student's code is never modified) and replaces the position-based
+    # mapping above with matches based on what each variable does. If it
+    # fails, or a file has syntax errors, the old mapping is kept as fallback.
+    normalization = None
+    line_map = {}   # student line -> reference line, used to align the traces
+    ignore_student, ignore_reference = set(), set()   # untraced for-header entries
+    try:
+        normalization = semantic_normalizer.normalize_files(
+            "ref.c", "stu.c", "normalization.json")
+        print(semantic_normalizer.summarize(normalization))
+        print("  -> wrote normalization.json")
+        if normalization["parse_ok"]:
+            new_mapping = semantic_normalizer.tracer_role_mapping(normalization)
+            if new_mapping:
+                role_mapping = new_mapping
+                line_map = semantic_normalizer.tracer_line_map(normalization)
+                ignore_student, ignore_reference = \
+                    semantic_normalizer.tracer_untraced_loop_vars(normalization)
+        else:
+            print("Warning: syntax errors found, keeping the original role mapping.")
+    except Exception as e:
+        print(f"Warning: semantic normalization failed ({e}); "
+              "keeping the original role mapping.")
+
+    # Phase 6: divergence analysis on the Phase 5 traces
+    root_causes = run_phase6(traces, normalization)
+    root_lines = [g["line"] for g in root_causes if g.get("line")]
 
     # Process Reference File
     print(f" Processing Reference File: {ref_file} ")
@@ -1055,7 +1285,9 @@ def main():
             diff_line = diff_var = ref_val = bug_val = None
             diffs = []
     else:
-        found_diff, diff_line, diff_var, ref_val, bug_val, diffs = compare_trace_logs(ref_log, buggy_log, role_mapping=role_mapping)
+        found_diff, diff_line, diff_var, ref_val, bug_val, diffs = compare_trace_logs(
+            ref_log, buggy_log, role_mapping=role_mapping, line_map=line_map,
+            ignore_student=ignore_student, ignore_reference=ignore_reference)
     # if found_diff and diff_line is not None:
     #     # if diff_var is not None and ref_val is not None:
     #     #     print(f"\nInserting asset on {diff_var} == {ref_val} at line {diff_line} in buggy file")
@@ -1073,11 +1305,21 @@ def main():
     #     #             if stdout is not None:
     #     #                 print("\nCaptured Reference Output:\n" + stdout)
     #     #                 ref_swapped_log = parse_trace_log(stdout)  # Parse the log
+    if diffs and root_lines:
+        # try the lines Phase 6 identified as root causes first
+        rank = {ln: i for i, ln in enumerate(root_lines)}
+        diffs = sorted(diffs, key=lambda d: rank.get(
+            d["bug_line"] if d["bug_line"] is not None else d["ref_line"], len(rank)))
     if diffs:
         print(f"\nAttempting individual swaps for {len(diffs)} differences")
         best_result = None  # Track the best (fewest remaining diffs) result across all attempts
+        start_swap_timer()  # the whole swap search shares one time limit
+        time_limit_hit = False
 
         for idx, d in enumerate(diffs):
+            if swap_time_is_up():
+                time_limit_hit = True
+                break
             line_for_swap = d["bug_line"] if d["bug_line"] is not None else d["ref_line"]
             if line_for_swap is None:
                 continue
@@ -1086,6 +1328,9 @@ def main():
 
             resolved = False
             for window in SWAP_WINDOW_LINES:
+                if swap_time_is_up():
+                    time_limit_hit = True
+                    break
                 ref_swapped_file = f"reference_swapped_{idx+1}.c"
                 bug_swapped_file = f"sample_swapped_{idx+1}.c"
                 swap_result = swap_code_region_between_files(
@@ -1157,6 +1402,11 @@ def main():
             else:
                 print(f"Diff {idx+1} in function '{func_label}' at line {line_for_swap} could not be fully resolved with any window size.")
 
+        if time_limit_hit:
+            print(f"\nSwap search stopped after {SWAP_SEARCH_TIME_LIMIT_SECONDS:g}s "
+                  "(time limit). The result below may be incomplete; the first "
+                  "difference found by the trace comparison is "
+                  f"at line {diff_line}.")
         if not resolved and best_result is not None:
             print(f"\nBest partial result: swapping line {best_result['line']} with window={best_result['window']} "
                   f"reduced differences to {best_result['remaining_count']}.")

@@ -1,0 +1,407 @@
+{
+  "schema_version": "1.1",
+  "reference_file": "ref.c",
+  "student_file": "stu.c",
+  "parse_ok": true,
+  "functions": [
+    {
+      "student": "calculate_average",
+      "reference": "calculate_average",
+      "confidence": 1.0,
+      "evidence": [
+        "same name"
+      ],
+      "student_line": 2,
+      "reference_line": 2
+    },
+    {
+      "student": "main",
+      "reference": "main",
+      "confidence": 1.0,
+      "evidence": [
+        "same name"
+      ],
+      "student_line": 23,
+      "reference_line": 23
+    }
+  ],
+  "unmatched_functions": {
+    "student": [],
+    "reference": []
+  },
+  "variables": {
+    "calculate_average": [
+      {
+        "student": "min_score",
+        "reference": "min_score",
+        "renamed": false,
+        "confidence": 0.88,
+        "evidence": [
+          "same type (int)",
+          "same role: in_condition, param1"
+        ],
+        "student_line": 2,
+        "reference_line": 2
+      },
+      {
+        "student": "num_scores",
+        "reference": "num_scores",
+        "renamed": false,
+        "confidence": 0.88,
+        "evidence": [
+          "same type (int)",
+          "same role: loop_bound, param2"
+        ],
+        "student_line": 2,
+        "reference_line": 2
+      },
+      {
+        "student": "scores",
+        "reference": "scores",
+        "renamed": false,
+        "confidence": 0.88,
+        "evidence": [
+          "same type (array)",
+          "same role: in_condition, indexed, param0"
+        ],
+        "student_line": 2,
+        "reference_line": 2
+      },
+      {
+        "student": "total",
+        "reference": "total",
+        "renamed": false,
+        "confidence": 0.97,
+        "evidence": [
+          "same type (int)",
+          "same role: accumulator, init:0",
+          "computed from the matching variables"
+        ],
+        "student_line": 4,
+        "reference_line": 4
+      },
+      {
+        "student": "count",
+        "reference": "count",
+        "renamed": false,
+        "confidence": 0.88,
+        "evidence": [
+          "same type (int)",
+          "same role: counter, in_condition, init:0"
+        ],
+        "student_line": 5,
+        "reference_line": 5
+      },
+      {
+        "student": "i",
+        "reference": "i",
+        "renamed": false,
+        "confidence": 0.88,
+        "evidence": [
+          "same type (int)",
+          "same role: in_condition, index, init:0, loop_counter"
+        ],
+        "student_line": 6,
+        "reference_line": 6
+      },
+      {
+        "student": "avg",
+        "reference": "avg",
+        "renamed": false,
+        "confidence": 0.97,
+        "evidence": [
+          "same type (float)",
+          "same role: derived, init:expr, returned",
+          "computed from the matching variables"
+        ],
+        "student_line": 18,
+        "reference_line": 18
+      }
+    ],
+    "main": [
+      {
+        "student": "test_scores",
+        "reference": "test_scores",
+        "renamed": false,
+        "confidence": 0.88,
+        "evidence": [
+          "same type (array)",
+          "same role: call_arg, init:expr"
+        ],
+        "student_line": 25,
+        "reference_line": 25
+      },
+      {
+        "student": "min_val",
+        "reference": "min_val",
+        "renamed": false,
+        "confidence": 0.88,
+        "evidence": [
+          "same type (int)",
+          "same role: call_arg, init:65"
+        ],
+        "student_line": 26,
+        "reference_line": 26
+      },
+      {
+        "student": "num",
+        "reference": "num",
+        "renamed": false,
+        "confidence": 0.88,
+        "evidence": [
+          "same type (int)",
+          "same role: call_arg, init:5"
+        ],
+        "student_line": 27,
+        "reference_line": 27
+      },
+      {
+        "student": "final_avg",
+        "reference": "final_avg",
+        "renamed": false,
+        "confidence": 0.97,
+        "evidence": [
+          "same type (float)",
+          "same role: call_arg, derived, from_call, init:expr",
+          "computed from the matching variables"
+        ],
+        "student_line": 28,
+        "reference_line": 28
+      }
+    ]
+  },
+  "unmatched_variables": {
+    "calculate_average": {
+      "student": [],
+      "reference": []
+    },
+    "main": {
+      "student": [],
+      "reference": []
+    }
+  },
+  "structures": {
+    "calculate_average": {
+      "loops": [
+        {
+          "student_id": "calculate_average.loop1",
+          "reference_id": "calculate_average.loop1",
+          "student_kind": "for",
+          "reference_kind": "for",
+          "equivalent": true,
+          "differences": [],
+          "student_canonical": {
+            "variable": "i",
+            "start": "0",
+            "condition": "i<num_scores",
+            "step": "i=i+(1)"
+          },
+          "reference_canonical": {
+            "variable": "i",
+            "start": "0",
+            "condition": "i<num_scores",
+            "step": "i=i+(1)"
+          },
+          "student_line": 6,
+          "reference_line": 6,
+          "student_step_line": 6,
+          "reference_step_line": 6,
+          "student_variable": "i",
+          "reference_variable": "i",
+          "student_var_lines": [
+            6
+          ],
+          "reference_var_lines": [
+            6
+          ],
+          "note": null
+        }
+      ],
+      "conditionals": [
+        {
+          "student_id": "calculate_average.cond1",
+          "reference_id": "calculate_average.cond1",
+          "kind": "if",
+          "equivalent": true,
+          "student_condition": "scores[i] >= min_score",
+          "reference_condition": "scores[i] >= min_score",
+          "student_canonical": "min_score<=scores[i]",
+          "reference_canonical": "min_score<=scores[i]",
+          "student_line": 8,
+          "reference_line": 8
+        },
+        {
+          "student_id": "calculate_average.cond2",
+          "reference_id": "calculate_average.cond2",
+          "kind": "if",
+          "equivalent": true,
+          "student_condition": "count == 0",
+          "reference_condition": "count == 0",
+          "student_canonical": "0==count",
+          "reference_canonical": "0==count",
+          "student_line": 14,
+          "reference_line": 14
+        }
+      ],
+      "assignments": [
+        {
+          "student_text": "total += (scores[i] - 10)",
+          "reference_text": "total += scores[i]",
+          "equivalent": false,
+          "student_canonical": "total=total+(scores[i]-10)",
+          "reference_canonical": "total=total+(scores[i])",
+          "student_line": 10,
+          "reference_line": 10
+        },
+        {
+          "student_text": "count++",
+          "reference_text": "count++",
+          "equivalent": true,
+          "student_canonical": "count=count+(1)",
+          "reference_canonical": "count=count+(1)",
+          "student_line": 11,
+          "reference_line": 11
+        }
+      ],
+      "initializations": [
+        {
+          "student_text": "total = 0",
+          "reference_text": "total = 0",
+          "equivalent": true,
+          "student_canonical": "0",
+          "reference_canonical": "0",
+          "student_line": 4,
+          "reference_line": 4
+        },
+        {
+          "student_text": "count = 0",
+          "reference_text": "count = 0",
+          "equivalent": true,
+          "student_canonical": "0",
+          "reference_canonical": "0",
+          "student_line": 5,
+          "reference_line": 5
+        },
+        {
+          "student_text": "avg = (float)total / count",
+          "reference_text": "avg = (float)total / count",
+          "equivalent": true,
+          "student_canonical": "(float)total/count",
+          "reference_canonical": "(float)total/count",
+          "student_line": 18,
+          "reference_line": 18
+        }
+      ],
+      "returns": [
+        {
+          "student_text": "return 0.0f",
+          "reference_text": "return 0.0f",
+          "equivalent": true,
+          "student_canonical": "0.0",
+          "reference_canonical": "0.0",
+          "student_line": 16,
+          "reference_line": 16
+        },
+        {
+          "student_text": "return avg",
+          "reference_text": "return avg",
+          "equivalent": true,
+          "student_canonical": "avg",
+          "reference_canonical": "avg",
+          "student_line": 19,
+          "reference_line": 19
+        }
+      ],
+      "calls": [],
+      "unmatched_student": [],
+      "unmatched_reference": []
+    },
+    "main": {
+      "loops": [],
+      "conditionals": [],
+      "assignments": [],
+      "initializations": [
+        {
+          "student_text": "test_scores = {100, 80, 50, 90, 70}",
+          "reference_text": "test_scores = {100, 80, 50, 90, 70}",
+          "equivalent": true,
+          "student_canonical": "{100,80,50,90,70}",
+          "reference_canonical": "{100,80,50,90,70}",
+          "student_line": 25,
+          "reference_line": 25
+        },
+        {
+          "student_text": "min_val = 65",
+          "reference_text": "min_val = 65",
+          "equivalent": true,
+          "student_canonical": "65",
+          "reference_canonical": "65",
+          "student_line": 26,
+          "reference_line": 26
+        },
+        {
+          "student_text": "num = 5",
+          "reference_text": "num = 5",
+          "equivalent": true,
+          "student_canonical": "5",
+          "reference_canonical": "5",
+          "student_line": 27,
+          "reference_line": 27
+        },
+        {
+          "student_text": "final_avg = calculate_average(test_scores, min_val, num)",
+          "reference_text": "final_avg = calculate_average(test_scores, min_val, num)",
+          "equivalent": true,
+          "student_canonical": "calculate_average(test_scores,min_val,num)",
+          "reference_canonical": "calculate_average(test_scores,min_val,num)",
+          "student_line": 28,
+          "reference_line": 28
+        }
+      ],
+      "returns": [
+        {
+          "student_text": "return 0",
+          "reference_text": "return 0",
+          "equivalent": true,
+          "student_canonical": "0",
+          "reference_canonical": "0",
+          "student_line": 30,
+          "reference_line": 30
+        }
+      ],
+      "calls": [
+        {
+          "student_text": "calculate_average(test_scores, min_val, num)",
+          "reference_text": "calculate_average(test_scores, min_val, num)",
+          "equivalent": true,
+          "student_canonical": "calculate_average(test_scores,min_val,num)",
+          "reference_canonical": "calculate_average(test_scores,min_val,num)",
+          "student_line": 28,
+          "reference_line": 28
+        },
+        {
+          "student_text": "printf(\"Final Average: %f\\n\", final_avg)",
+          "reference_text": "printf(\"Final Average: %f\\n\", final_avg)",
+          "equivalent": true,
+          "student_canonical": "printf(\"Final Average: %f\\n\",final_avg)",
+          "reference_canonical": "printf(\"Final Average: %f\\n\",final_avg)",
+          "student_line": 29,
+          "reference_line": 29
+        }
+      ],
+      "unmatched_student": [],
+      "unmatched_reference": []
+    }
+  },
+  "differences": [
+    {
+      "function": "calculate_average",
+      "kind": "assignment",
+      "status": "different",
+      "student_line": 10,
+      "reference_line": 10,
+      "student": "total += (scores[i] - 10)",
+      "reference": "total += scores[i]"
+    }
+  ]
+}

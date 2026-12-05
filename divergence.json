@@ -1,0 +1,441 @@
+{
+  "schema_version": "6.0",
+  "student": {
+    "schema_version": "6.0",
+    "role": "student",
+    "reference_file": "ref.c",
+    "student_file": "stu.c",
+    "status": "ok",
+    "warnings": [],
+    "tests": [
+      {
+        "test": "default",
+        "reference_status": "ok",
+        "student_status": "ok",
+        "deterministic": {
+          "reference": true,
+          "student": true
+        },
+        "aligned_events": 40,
+        "alignment_truncated": false,
+        "matches_reference": false,
+        "observable_difference": true,
+        "first_divergence": "default:D1",
+        "omitted_propagated": 0,
+        "effects_by_root": {
+          "default:D1": 7
+        },
+        "divergences": [
+          {
+            "id": "default:D1",
+            "test": "default",
+            "kind": "value",
+            "order": 11,
+            "alignment": "exact",
+            "student": {
+              "function": "calculate_average",
+              "line": 10,
+              "col": 13,
+              "code": "total += (scores[i] - 10);",
+              "variable": "total",
+              "value": "90"
+            },
+            "reference": {
+              "function": "calculate_average",
+              "line": 10,
+              "col": 13,
+              "code": "total += scores[i];",
+              "variable": "total",
+              "value": "100"
+            },
+            "caused_by": null,
+            "evidence": [
+              "inputs equal in both runs: i=0, total=0",
+              "not traced (value unknown): scores",
+              "Phase 2: `total += (scores[i] - 10)` is not equivalent to `total += scores[i]`"
+            ],
+            "static_difference": {
+              "function": "calculate_average",
+              "kind": "assignment",
+              "status": "different",
+              "student_line": 10,
+              "reference_line": 10,
+              "student": "total += (scores[i] - 10)",
+              "reference": "total += scores[i]"
+            },
+            "classification": "root_cause",
+            "confidence": 0.9,
+            "repeat_of": null,
+            "description": "`total` becomes 90 at line 10, reference gets 100"
+          },
+          {
+            "id": "default:D2",
+            "test": "default",
+            "kind": "value",
+            "order": 16,
+            "alignment": "exact",
+            "student": {
+              "function": "calculate_average",
+              "line": 10,
+              "col": 13,
+              "code": "total += (scores[i] - 10);",
+              "variable": "total",
+              "value": "160"
+            },
+            "reference": {
+              "function": "calculate_average",
+              "line": 10,
+              "col": 13,
+              "code": "total += scores[i];",
+              "variable": "total",
+              "value": "180"
+            },
+            "caused_by": "default:D1",
+            "evidence": [
+              "inputs equal in both runs: i=1",
+              "not traced (value unknown): scores",
+              "an input already differed because of default:D1"
+            ],
+            "static_difference": {
+              "function": "calculate_average",
+              "kind": "assignment",
+              "status": "different",
+              "student_line": 10,
+              "reference_line": 10,
+              "student": "total += (scores[i] - 10)",
+              "reference": "total += scores[i]"
+            },
+            "classification": "propagated",
+            "confidence": 0.9,
+            "description": "`total` becomes 160 at line 10, reference gets 180"
+          },
+          {
+            "id": "default:D3",
+            "test": "default",
+            "kind": "value",
+            "order": 24,
+            "alignment": "exact",
+            "student": {
+              "function": "calculate_average",
+              "line": 10,
+              "col": 13,
+              "code": "total += (scores[i] - 10);",
+              "variable": "total",
+              "value": "240"
+            },
+            "reference": {
+              "function": "calculate_average",
+              "line": 10,
+              "col": 13,
+              "code": "total += scores[i];",
+              "variable": "total",
+              "value": "270"
+            },
+            "caused_by": "default:D1",
+            "evidence": [
+              "inputs equal in both runs: i=3",
+              "not traced (value unknown): scores",
+              "an input already differed because of default:D1"
+            ],
+            "static_difference": {
+              "function": "calculate_average",
+              "kind": "assignment",
+              "status": "different",
+              "student_line": 10,
+              "reference_line": 10,
+              "student": "total += (scores[i] - 10)",
+              "reference": "total += scores[i]"
+            },
+            "classification": "propagated",
+            "confidence": 0.9,
+            "description": "`total` becomes 240 at line 10, reference gets 270"
+          },
+          {
+            "id": "default:D4",
+            "test": "default",
+            "kind": "value",
+            "order": 29,
+            "alignment": "exact",
+            "student": {
+              "function": "calculate_average",
+              "line": 10,
+              "col": 13,
+              "code": "total += (scores[i] - 10);",
+              "variable": "total",
+              "value": "300"
+            },
+            "reference": {
+              "function": "calculate_average",
+              "line": 10,
+              "col": 13,
+              "code": "total += scores[i];",
+              "variable": "total",
+              "value": "340"
+            },
+            "caused_by": "default:D1",
+            "evidence": [
+              "inputs equal in both runs: i=4",
+              "not traced (value unknown): scores",
+              "an input already differed because of default:D1"
+            ],
+            "static_difference": {
+              "function": "calculate_average",
+              "kind": "assignment",
+              "status": "different",
+              "student_line": 10,
+              "reference_line": 10,
+              "student": "total += (scores[i] - 10)",
+              "reference": "total += scores[i]"
+            },
+            "classification": "propagated",
+            "confidence": 0.9,
+            "description": "`total` becomes 300 at line 10, reference gets 340"
+          },
+          {
+            "id": "default:D5",
+            "test": "default",
+            "kind": "value",
+            "order": 34,
+            "alignment": "exact",
+            "student": {
+              "function": "calculate_average",
+              "line": 18,
+              "col": 11,
+              "code": "float avg = (float)total / count;",
+              "variable": "avg",
+              "value": "75"
+            },
+            "reference": {
+              "function": "calculate_average",
+              "line": 18,
+              "col": 11,
+              "code": "float avg = (float)total / count;",
+              "variable": "avg",
+              "value": "85"
+            },
+            "caused_by": "default:D1",
+            "evidence": [
+              "inputs equal in both runs: count=4",
+              "an input already differed because of default:D1"
+            ],
+            "classification": "propagated",
+            "confidence": 0.9,
+            "description": "`avg` becomes 75 at line 18, reference gets 85"
+          },
+          {
+            "id": "default:D6",
+            "test": "default",
+            "kind": "return_value",
+            "order": 35,
+            "alignment": "exact",
+            "student": {
+              "function": "calculate_average",
+              "line": 19,
+              "col": 5,
+              "code": "return avg;",
+              "variable": null,
+              "value": "75"
+            },
+            "reference": {
+              "function": "calculate_average",
+              "line": 19,
+              "col": 5,
+              "code": "return avg;",
+              "variable": null,
+              "value": "85"
+            },
+            "caused_by": "default:D1",
+            "evidence": [
+              "an input already differed because of default:D1"
+            ],
+            "classification": "propagated",
+            "confidence": 0.9,
+            "description": "calculate_average() returns 75, reference returns 85"
+          },
+          {
+            "id": "default:D7",
+            "test": "default",
+            "kind": "value",
+            "order": 37,
+            "alignment": "exact",
+            "student": {
+              "function": "main",
+              "line": 28,
+              "col": 11,
+              "code": "float final_avg = calculate_average(test_scores, min_val, num);",
+              "variable": "final_avg",
+              "value": "75"
+            },
+            "reference": {
+              "function": "main",
+              "line": 28,
+              "col": 11,
+              "code": "float final_avg = calculate_average(test_scores, min_val, num);",
+              "variable": "final_avg",
+              "value": "85"
+            },
+            "caused_by": "default:D1",
+            "evidence": [
+              "inputs equal in both runs: min_val=65, num=5",
+              "not traced (value unknown): test_scores",
+              "an input already differed because of default:D1"
+            ],
+            "classification": "propagated",
+            "confidence": 0.9,
+            "description": "`final_avg` becomes 75 at line 28, reference gets 85"
+          },
+          {
+            "id": "default:D8",
+            "test": "default",
+            "kind": "output",
+            "order": 41,
+            "student": {
+              "function": null,
+              "line": null,
+              "col": null,
+              "code": null,
+              "variable": "stdout",
+              "value": "Final Average: 75.000000",
+              "output_line": 1
+            },
+            "reference": {
+              "variable": "stdout",
+              "value": "Final Average: 85.000000",
+              "output_line": 1
+            },
+            "caused_by": "default:D1",
+            "evidence": [
+              "output differs because the printed values were already wrong"
+            ],
+            "classification": "propagated",
+            "confidence": 0.9,
+            "description": "printed `Final Average: 75.000000` where the reference printed `Final Average: 85.000000` (output line 1)"
+          }
+        ]
+      }
+    ],
+    "root_causes": [
+      {
+        "function": "calculate_average",
+        "line": 10,
+        "col": 13,
+        "code": "total += (scores[i] - 10);",
+        "kind": "value",
+        "description": "`total` becomes 90 at line 10, reference gets 100",
+        "reference_line": 10,
+        "reference_code": "total += scores[i];",
+        "static_difference": {
+          "student": "total += (scores[i] - 10)",
+          "reference": "total += scores[i]",
+          "kind": "assignment"
+        },
+        "confidence": 0.9,
+        "evidence": [
+          "inputs equal in both runs: i=0, total=0",
+          "not traced (value unknown): scores",
+          "Phase 2: `total += (scores[i] - 10)` is not equivalent to `total += scores[i]`"
+        ],
+        "first_seen": {
+          "test": "default",
+          "divergence": "default:D1",
+          "order": 11
+        },
+        "tests": [
+          "default"
+        ],
+        "occurrences": 1,
+        "downstream_effects": 7,
+        "dynamic": true,
+        "rank": 1
+      }
+    ],
+    "first_divergence": {
+      "id": "default:D1",
+      "test": "default",
+      "kind": "value",
+      "order": 11,
+      "alignment": "exact",
+      "student": {
+        "function": "calculate_average",
+        "line": 10,
+        "col": 13,
+        "code": "total += (scores[i] - 10);",
+        "variable": "total",
+        "value": "90"
+      },
+      "reference": {
+        "function": "calculate_average",
+        "line": 10,
+        "col": 13,
+        "code": "total += scores[i];",
+        "variable": "total",
+        "value": "100"
+      },
+      "caused_by": null,
+      "evidence": [
+        "inputs equal in both runs: i=0, total=0",
+        "not traced (value unknown): scores",
+        "Phase 2: `total += (scores[i] - 10)` is not equivalent to `total += scores[i]`"
+      ],
+      "static_difference": {
+        "function": "calculate_average",
+        "kind": "assignment",
+        "status": "different",
+        "student_line": 10,
+        "reference_line": 10,
+        "student": "total += (scores[i] - 10)",
+        "reference": "total += scores[i]"
+      },
+      "classification": "root_cause",
+      "confidence": 0.9,
+      "repeat_of": null,
+      "description": "`total` becomes 90 at line 10, reference gets 100"
+    },
+    "matches_reference": false,
+    "divergence_counts": {
+      "root_cause": 1,
+      "repeated_root": 0,
+      "propagated": 7
+    }
+  },
+  "corrected": {
+    "schema_version": "6.0",
+    "role": "corrected",
+    "reference_file": "ref.c",
+    "student_file": "fixed.c",
+    "status": "ok",
+    "warnings": [],
+    "tests": [
+      {
+        "test": "default",
+        "reference_status": "ok",
+        "student_status": "ok",
+        "deterministic": {
+          "reference": true,
+          "student": true
+        },
+        "aligned_events": 40,
+        "alignment_truncated": false,
+        "matches_reference": true,
+        "observable_difference": false,
+        "first_divergence": null,
+        "omitted_propagated": 0,
+        "effects_by_root": {},
+        "divergences": []
+      }
+    ],
+    "root_causes": [],
+    "first_divergence": null,
+    "matches_reference": true,
+    "divergence_counts": {
+      "root_cause": 0,
+      "repeated_root": 0,
+      "propagated": 0
+    }
+  },
+  "corrected_check": {
+    "matches_reference": true,
+    "build_status": "ok",
+    "remaining_root_causes": []
+  }
+}

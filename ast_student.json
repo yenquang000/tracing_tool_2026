@@ -1,0 +1,582 @@
+{
+  "schema_version": "1.0",
+  "file": "stu.c",
+  "language": "c",
+  "parse_ok": true,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "call to undeclared library function 'printf' with type 'int (const char *, ...)'; ISO C99 and later do not support implicit function declarations",
+      "line": 29,
+      "col": 5
+    }
+  ],
+  "functions": [
+    {
+      "name": "calculate_average",
+      "return_type": "float",
+      "return_type_category": "float",
+      "is_definition": true,
+      "signature": "float (int *, int, int)",
+      "location": {
+        "start_line": 2,
+        "start_col": 1,
+        "end_line": 20,
+        "end_col": 2
+      },
+      "body_location": {
+        "start_line": 3,
+        "start_col": 1,
+        "end_line": 20,
+        "end_col": 2
+      },
+      "parameters": [
+        {
+          "name": "scores",
+          "type": "int[]",
+          "type_category": "array",
+          "scope": "parameter",
+          "function": "calculate_average",
+          "block_depth": 0,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": false,
+          "initializer": null,
+          "location": {
+            "start_line": 2,
+            "start_col": 25,
+            "end_line": 2,
+            "end_col": 37
+          },
+          "uses": [
+            {
+              "line": 8,
+              "col": 13,
+              "access": "read"
+            },
+            {
+              "line": 10,
+              "col": 23,
+              "access": "read"
+            }
+          ],
+          "index": 0
+        },
+        {
+          "name": "min_score",
+          "type": "int",
+          "type_category": "int",
+          "scope": "parameter",
+          "function": "calculate_average",
+          "block_depth": 0,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": false,
+          "initializer": null,
+          "location": {
+            "start_line": 2,
+            "start_col": 39,
+            "end_line": 2,
+            "end_col": 52
+          },
+          "uses": [
+            {
+              "line": 8,
+              "col": 26,
+              "access": "read"
+            }
+          ],
+          "index": 1
+        },
+        {
+          "name": "num_scores",
+          "type": "int",
+          "type_category": "int",
+          "scope": "parameter",
+          "function": "calculate_average",
+          "block_depth": 0,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": false,
+          "initializer": null,
+          "location": {
+            "start_line": 2,
+            "start_col": 54,
+            "end_line": 2,
+            "end_col": 68
+          },
+          "uses": [
+            {
+              "line": 6,
+              "col": 25,
+              "access": "read"
+            }
+          ],
+          "index": 2
+        }
+      ],
+      "locals": [
+        {
+          "name": "total",
+          "type": "int",
+          "type_category": "int",
+          "scope": "local",
+          "function": "calculate_average",
+          "block_depth": 1,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": true,
+          "initializer": "0",
+          "location": {
+            "start_line": 4,
+            "start_col": 5,
+            "end_line": 4,
+            "end_col": 18
+          },
+          "uses": [
+            {
+              "line": 10,
+              "col": 13,
+              "access": "read_write"
+            },
+            {
+              "line": 18,
+              "col": 24,
+              "access": "read"
+            }
+          ]
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "type_category": "int",
+          "scope": "local",
+          "function": "calculate_average",
+          "block_depth": 1,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": true,
+          "initializer": "0",
+          "location": {
+            "start_line": 5,
+            "start_col": 5,
+            "end_line": 5,
+            "end_col": 18
+          },
+          "uses": [
+            {
+              "line": 11,
+              "col": 13,
+              "access": "read_write"
+            },
+            {
+              "line": 14,
+              "col": 9,
+              "access": "read"
+            },
+            {
+              "line": 18,
+              "col": 32,
+              "access": "read"
+            }
+          ]
+        },
+        {
+          "name": "i",
+          "type": "int",
+          "type_category": "int",
+          "scope": "local",
+          "function": "calculate_average",
+          "block_depth": 2,
+          "enclosing": "calculate_average.loop1",
+          "is_loop_var": true,
+          "loop": "calculate_average.loop1",
+          "has_initializer": true,
+          "initializer": "0",
+          "location": {
+            "start_line": 6,
+            "start_col": 10,
+            "end_line": 6,
+            "end_col": 19
+          },
+          "uses": [
+            {
+              "line": 6,
+              "col": 21,
+              "access": "read"
+            },
+            {
+              "line": 6,
+              "col": 37,
+              "access": "read_write"
+            },
+            {
+              "line": 8,
+              "col": 20,
+              "access": "read"
+            },
+            {
+              "line": 10,
+              "col": 30,
+              "access": "read"
+            }
+          ]
+        },
+        {
+          "name": "avg",
+          "type": "float",
+          "type_category": "float",
+          "scope": "local",
+          "function": "calculate_average",
+          "block_depth": 1,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": true,
+          "initializer": "(float)total / count",
+          "location": {
+            "start_line": 18,
+            "start_col": 5,
+            "end_line": 18,
+            "end_col": 37
+          },
+          "uses": [
+            {
+              "line": 19,
+              "col": 12,
+              "access": "read"
+            }
+          ]
+        }
+      ],
+      "loops": [
+        {
+          "id": "calculate_average.loop1",
+          "kind": "for",
+          "init": "int i = 0",
+          "condition": "i < num_scores",
+          "increment": "i++",
+          "loop_variables": [
+            "i"
+          ],
+          "nesting_depth": 1,
+          "parent": null,
+          "location": {
+            "start_line": 6,
+            "start_col": 5,
+            "end_line": 13,
+            "end_col": 6
+          },
+          "body_location": {
+            "start_line": 7,
+            "start_col": 5,
+            "end_line": 13,
+            "end_col": 6
+          }
+        }
+      ],
+      "conditionals": [
+        {
+          "id": "calculate_average.cond1",
+          "kind": "if",
+          "condition": "scores[i] >= min_score",
+          "has_else": false,
+          "is_else_if": false,
+          "nesting_depth": 2,
+          "parent": "calculate_average.loop1",
+          "location": {
+            "start_line": 8,
+            "start_col": 9,
+            "end_line": 12,
+            "end_col": 10
+          },
+          "then_location": {
+            "start_line": 9,
+            "start_col": 9,
+            "end_line": 12,
+            "end_col": 10
+          },
+          "else_location": null
+        },
+        {
+          "id": "calculate_average.cond2",
+          "kind": "if",
+          "condition": "count == 0",
+          "has_else": false,
+          "is_else_if": false,
+          "nesting_depth": 1,
+          "parent": null,
+          "location": {
+            "start_line": 14,
+            "start_col": 5,
+            "end_line": 17,
+            "end_col": 6
+          },
+          "then_location": {
+            "start_line": 15,
+            "start_col": 5,
+            "end_line": 17,
+            "end_col": 6
+          },
+          "else_location": null
+        }
+      ],
+      "assignments": [
+        {
+          "target": "i",
+          "target_type_category": "int",
+          "operator": "++",
+          "value": null,
+          "kind": "increment",
+          "prefix": false,
+          "enclosing": "calculate_average.loop1",
+          "location": {
+            "start_line": 6,
+            "start_col": 37,
+            "end_line": 6,
+            "end_col": 40
+          },
+          "text": "i++"
+        },
+        {
+          "target": "total",
+          "target_type_category": "int",
+          "operator": "+=",
+          "value": "(scores[i] - 10)",
+          "kind": "compound",
+          "enclosing": "calculate_average.cond1",
+          "location": {
+            "start_line": 10,
+            "start_col": 13,
+            "end_line": 10,
+            "end_col": 38
+          },
+          "text": "total += (scores[i] - 10)"
+        },
+        {
+          "target": "count",
+          "target_type_category": "int",
+          "operator": "++",
+          "value": null,
+          "kind": "increment",
+          "prefix": false,
+          "enclosing": "calculate_average.cond1",
+          "location": {
+            "start_line": 11,
+            "start_col": 13,
+            "end_line": 11,
+            "end_col": 20
+          },
+          "text": "count++"
+        }
+      ],
+      "calls": [],
+      "returns": [
+        {
+          "value": "0.0f",
+          "value_type_category": "float",
+          "enclosing": "calculate_average.cond2",
+          "location": {
+            "start_line": 16,
+            "start_col": 9,
+            "end_line": 16,
+            "end_col": 20
+          }
+        },
+        {
+          "value": "avg",
+          "value_type_category": "float",
+          "enclosing": null,
+          "location": {
+            "start_line": 19,
+            "start_col": 5,
+            "end_line": 19,
+            "end_col": 15
+          }
+        }
+      ]
+    },
+    {
+      "name": "main",
+      "return_type": "int",
+      "return_type_category": "int",
+      "is_definition": true,
+      "signature": "int ()",
+      "location": {
+        "start_line": 23,
+        "start_col": 1,
+        "end_line": 31,
+        "end_col": 2
+      },
+      "body_location": {
+        "start_line": 24,
+        "start_col": 1,
+        "end_line": 31,
+        "end_col": 2
+      },
+      "parameters": [],
+      "locals": [
+        {
+          "name": "test_scores",
+          "type": "int[5]",
+          "type_category": "array",
+          "scope": "local",
+          "function": "main",
+          "block_depth": 1,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": true,
+          "initializer": "{100, 80, 50, 90, 70}",
+          "location": {
+            "start_line": 25,
+            "start_col": 5,
+            "end_line": 25,
+            "end_col": 46
+          },
+          "uses": [
+            {
+              "line": 28,
+              "col": 41,
+              "access": "read"
+            }
+          ]
+        },
+        {
+          "name": "min_val",
+          "type": "int",
+          "type_category": "int",
+          "scope": "local",
+          "function": "main",
+          "block_depth": 1,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": true,
+          "initializer": "65",
+          "location": {
+            "start_line": 26,
+            "start_col": 5,
+            "end_line": 26,
+            "end_col": 21
+          },
+          "uses": [
+            {
+              "line": 28,
+              "col": 54,
+              "access": "read"
+            }
+          ]
+        },
+        {
+          "name": "num",
+          "type": "int",
+          "type_category": "int",
+          "scope": "local",
+          "function": "main",
+          "block_depth": 1,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": true,
+          "initializer": "5",
+          "location": {
+            "start_line": 27,
+            "start_col": 5,
+            "end_line": 27,
+            "end_col": 16
+          },
+          "uses": [
+            {
+              "line": 28,
+              "col": 63,
+              "access": "read"
+            }
+          ]
+        },
+        {
+          "name": "final_avg",
+          "type": "float",
+          "type_category": "float",
+          "scope": "local",
+          "function": "main",
+          "block_depth": 1,
+          "enclosing": null,
+          "is_loop_var": false,
+          "loop": null,
+          "has_initializer": true,
+          "initializer": "calculate_average(test_scores, min_val, num)",
+          "location": {
+            "start_line": 28,
+            "start_col": 5,
+            "end_line": 28,
+            "end_col": 67
+          },
+          "uses": [
+            {
+              "line": 29,
+              "col": 35,
+              "access": "read"
+            }
+          ]
+        }
+      ],
+      "loops": [],
+      "conditionals": [],
+      "assignments": [],
+      "calls": [
+        {
+          "callee": "calculate_average",
+          "arguments": [
+            "test_scores",
+            "min_val",
+            "num"
+          ],
+          "return_type": "float",
+          "enclosing": null,
+          "location": {
+            "start_line": 28,
+            "start_col": 23,
+            "end_line": 28,
+            "end_col": 67
+          }
+        },
+        {
+          "callee": "printf",
+          "arguments": [
+            "\"Final Average: %f\\n\"",
+            "final_avg"
+          ],
+          "return_type": "int",
+          "enclosing": null,
+          "location": {
+            "start_line": 29,
+            "start_col": 5,
+            "end_line": 29,
+            "end_col": 45
+          }
+        }
+      ],
+      "returns": [
+        {
+          "value": "0",
+          "value_type_category": "int",
+          "enclosing": null,
+          "location": {
+            "start_line": 30,
+            "start_col": 5,
+            "end_line": 30,
+            "end_col": 13
+          }
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "types": []
+}

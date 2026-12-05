@@ -1,0 +1,169 @@
+Found libclang at: /Library/Developer/CommandLineTools/usr/lib/libclang.dylib
+Phase 5 [default] reference: ok
+Phase 5 [default] student: ok
+Phase 5 [default] corrected: ok
+  -> wrote traces.json
+AST summary for ref.c (parse_ok=True):
+  calculate_average: 3 params, 4 locals, 1 loops, 2 conditionals, 3 assignments, 0 calls, 2 returns
+  main: 0 params, 4 locals, 0 loops, 0 conditionals, 0 assignments, 2 calls, 1 returns
+  -> wrote ast_reference.json
+AST summary for stu.c (parse_ok=True):
+  calculate_average: 3 params, 4 locals, 1 loops, 2 conditionals, 3 assignments, 0 calls, 2 returns
+  main: 0 params, 4 locals, 0 loops, 0 conditionals, 0 assignments, 2 calls, 1 returns
+  -> wrote ast_student.json
+
+Extracting variable roles for normalization...
+Variable names already match between files.
+Semantic normalization: stu.c -> ref.c
+  function calculate_average
+  function main
+  1 non-equivalent operation(s)
+    student line 10 vs reference line 10: total += (scores[i] - 10)  vs  total += scores[i]
+  -> wrote normalization.json
+Divergence analysis (student: stu.c vs ref.c)
+  first divergence: `total` becomes 90 at line 10, reference gets 100 [root_cause]
+  1 distinct root cause(s), 7 propagated divergence(s)
+  #1 calculate_average() line 10: total += (scores[i] - 10);
+      `total` becomes 90 at line 10, reference gets 100  (confidence 0.9, 7 downstream effect(s))
+Divergence analysis (corrected: fixed.c vs ref.c)
+  traces match the reference on every test
+  corrected program matches reference: True
+  -> wrote divergence.json
+ Processing Reference File: reference_to_trace.c 
+Compiling ref.traced.c using gcc...
+
+Captured Reference Output:
+TRACE:L24:Entering main
+TRACE:L26:min_val=65
+TRACE:L27:num=5
+TRACE:L3:Entering calculate_average
+TRACE:L3:min_score=65
+TRACE:L3:num_scores=5
+TRACE:L4:total=0
+TRACE:L5:count=0
+TRACE:L10:total=100
+TRACE:L11:count=1
+TRACE:L10:total=180
+TRACE:L11:count=2
+TRACE:L10:total=270
+TRACE:L11:count=3
+TRACE:L10:total=340
+TRACE:L11:count=4
+TRACE:L18:avg=85.000000
+TRACE:L19:Returning=85.000000
+TRACE:L28:final_avg=85.000000
+Final Average: 85.000000
+TRACE:L30:Returning=0
+
+
+Processing Buggy File: sample_to_trace.c
+Compiling test.traced.c using gcc...
+
+Captured Buggy Output (up to crash):
+TRACE:L24:Entering main
+TRACE:L26:min_val=65
+TRACE:L27:num=5
+TRACE:L3:Entering calculate_average
+TRACE:L3:min_score=65
+TRACE:L3:num_scores=5
+TRACE:L4:total=0
+TRACE:L5:count=0
+TRACE:L10:total=90
+TRACE:L11:count=1
+TRACE:L10:total=160
+TRACE:L11:count=2
+TRACE:L10:total=240
+TRACE:L11:count=3
+TRACE:L10:total=300
+TRACE:L11:count=4
+TRACE:L18:avg=75.000000
+TRACE:L19:Returning=75.000000
+TRACE:L28:final_avg=75.000000
+Final Average: 75.000000
+TRACE:L30:Returning=0
+
+
+ TRACE COMPARISON
+Comparing logs to find the first point of divergence...
+
+Found 3 unique trace difference(s):
+
+  [1] Function: calculate_average, Line: 10, Var: total, Ref=100, Bug=90
+  [2] Function: calculate_average, Line: 18, Var: avg, Ref=85.000000, Bug=75.000000
+  [3] Function: main, Line: 28, Var: final_avg, Ref=85.000000, Bug=75.000000
+
+Attempting individual swaps for 3 differences
+
+--- Diff 1: function 'calculate_average', line 10, var 'total' ---
+
+Finding diffs around line 10...
+-> Best match Diff type: 'replace', distance: 0 lines
+-> Trying swap of 1 line(s) (buggy 10-10, ref 10-10)...
+Compiling swap_test_check.c using gcc...
+-> Swap of 1 line(s) compiled successfully!
+
+ RERUNNING ALGORITHM (diff 1, window=0)
+
+ Processing Swapped Reference File: reference_swapped_1.c
+Compiling ref_swapped.traced.c using gcc...
+
+Captured Reference Output:
+TRACE:L24:Entering main
+TRACE:L26:min_val=65
+TRACE:L27:num=5
+TRACE:L3:Entering calculate_average
+TRACE:L3:min_score=65
+TRACE:L3:num_scores=5
+TRACE:L4:total=0
+TRACE:L5:count=0
+TRACE:L10:total=100
+TRACE:L11:count=1
+TRACE:L10:total=180
+TRACE:L11:count=2
+TRACE:L10:total=270
+TRACE:L11:count=3
+TRACE:L10:total=340
+TRACE:L11:count=4
+TRACE:L18:avg=85.000000
+TRACE:L19:Returning=85.000000
+TRACE:L28:final_avg=85.000000
+Final Average: 85.000000
+TRACE:L30:Returning=0
+
+
+Processing Swapped Buggy File: sample_swapped_1.c
+Compiling test_swapped.traced.c using gcc...
+
+Captured Buggy Output (up to crash):
+TRACE:L24:Entering main
+TRACE:L26:min_val=65
+TRACE:L27:num=5
+TRACE:L3:Entering calculate_average
+TRACE:L3:min_score=65
+TRACE:L3:num_scores=5
+TRACE:L4:total=0
+TRACE:L5:count=0
+TRACE:L10:total=100
+TRACE:L11:count=1
+TRACE:L10:total=180
+TRACE:L11:count=2
+TRACE:L10:total=270
+TRACE:L11:count=3
+TRACE:L10:total=340
+TRACE:L11:count=4
+TRACE:L18:avg=85.000000
+TRACE:L19:Returning=85.000000
+TRACE:L28:final_avg=85.000000
+Final Average: 85.000000
+TRACE:L30:Returning=0
+
+
+TRACE COMPARISON AFTER SWAP
+
+ TRACE COMPARISON
+Comparing logs to find the first point of divergence...
+
+No differences found in trace logs. The logic appears identical.
+Resolved with window=0. Main error in function 'calculate_average' at line: 10
+
+Cleaning up .c and .traced.c files...

@@ -1,0 +1,32 @@
+[
+  {
+    "trace_index": 8,
+    "function": "calculate_average",
+    "ref_line": 10,
+    "bug_line": 10,
+    "ref_var": "total",
+    "bug_var": "total",
+    "ref_val": "100",
+    "bug_val": "90"
+  },
+  {
+    "trace_index": 16,
+    "function": "calculate_average",
+    "ref_line": 18,
+    "bug_line": 18,
+    "ref_var": "avg",
+    "bug_var": "avg",
+    "ref_val": "85.000000",
+    "bug_val": "75.000000"
+  },
+  {
+    "trace_index": 18,
+    "function": "main",
+    "ref_line": 28,
+    "bug_line": 28,
+    "ref_var": "final_avg",
+    "bug_var": "final_avg",
+    "ref_val": "85.000000",
+    "bug_val": "75.000000"
+  }
+]
